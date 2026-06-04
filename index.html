@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📗 Day 2: 股票定价 + CAPM——&quot;为什么茅台PE比交通银行高10倍？&quot;</title>
+
+<meta name="generator" content="ARIS render-html (academic, v1)">
+<meta name="aris:source-path" content="python金融风险/day2-股票定价与CAPM.md">
+<meta name="aris:source-sha256" content="d2b4c79b7594af658d4daaeffb39fed6dc9f64914c76d4b1f54f7a8dbf1a180e">
+<meta name="aris:generated-at" content="2026-05-30 09:01 UTC">
+
+<!-- MathJax 3 -->
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], processEscapes: true },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/atom-one-light.min.css">
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => hljs.highlightAll());</script>
+
+
+<style>
+:root {
+  --bg: #fdfcf7;
+  --bg-soft: #f4f1ea;
+  --bg-code: #f8f5ec;
+  --ink: #1a1a1a;
+  --ink-soft: #4a4a4a;
+  --ink-muted: #6b6b6b;
+  --primary: #1a4a8c;
+  --primary-soft: #2d6cb8;
+  --accent: #b8390e;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --info-bg: #dbeafe;
+  --good-bg: #d1fae5;
+  --good: #065f46;
+  --bad-bg: #fee2e2;
+  --bad: #991b1b;
+  --border: #d6d0c0;
+  --border-soft: #e8e3d5;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: "Source Serif Pro", "Source Serif 4", "Crimson Pro", "Georgia", "Songti SC", "STSong", serif;
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--bg);
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+}
+
+.layout {
+  max-width: 1280px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 48px;
+  padding: 40px 32px;
+}
+
+nav.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  font-size: 13px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  border-right: 1px solid var(--border-soft);
+  padding-right: 16px;
+}
+nav.toc h3 {
+  margin: 0 0 12px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+nav.toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+nav.toc ol li { margin: 5px 0; counter-increment: toc; }
+nav.toc ol li::before { content: counter(toc) ". "; color: var(--ink-muted); margin-right: 4px; }
+nav.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px dotted transparent;
+}
+nav.toc a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+nav.toc ul { list-style: none; padding-left: 14px; margin: 3px 0; font-size: 12px; }
+nav.toc ul li::before { content: "→ "; color: var(--border); }
+
+main { min-width: 0; }
+
+header.hero {
+  border-bottom: 3px double var(--primary);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+header.hero .eyebrow {
+  color: var(--accent);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+header.hero h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+header.hero .subtitle {
+  font-size: 16px;
+  color: var(--ink-soft);
+  margin: 0 0 8px;
+  font-style: italic;
+}
+header.hero .byline {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 20px;
+}
+header.hero .byline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+header.hero .meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+header.hero .meta span strong { color: var(--ink-soft); }
+header.hero .meta code {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 11px;
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+}
+
+h2 {
+  font-size: 24px;
+  margin: 44px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--ink);
+  font-weight: 700;
+}
+h2 .num { color: var(--primary); font-weight: 600; margin-right: 8px; }
+h3 { font-size: 19px; margin: 28px 0 10px; color: var(--primary); font-weight: 600; }
+h4 { font-size: 16px; margin: 20px 0 8px; color: var(--ink); font-weight: 600; }
+
+p { margin: 10px 0; }
+ul, ol { padding-left: 22px; margin: 10px 0; }
+ul li, ol li { margin: 4px 0; }
+ul li::marker { color: var(--primary); }
+
+strong { color: var(--accent); font-weight: 600; }
+em { color: var(--ink-soft); }
+
+a { color: var(--primary); }
+a:hover { color: var(--accent); }
+
+code:not(.hljs) {
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+  font-size: 0.86em;
+  background: var(--bg-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  color: var(--accent);
+}
+
+pre {
+  background: #fafaf6;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0;
+  overflow-x: auto;
+  border-radius: 4px;
+  margin: 14px 0;
+}
+pre code, pre code.hljs {
+  background: transparent !important;
+  display: block;
+  padding: 14px 18px !important;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: "JetBrains Mono", "SF Mono", "Menlo", monospace;
+  color: var(--ink);
+}
+pre.diagram {
+  background: #f9f6ed;
+  border-left: 4px solid var(--accent);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.callout {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 4px solid;
+  font-size: 15px;
+}
+.callout-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.callout-info { background: var(--info-bg); border-left-color: var(--primary); }
+.callout-info .callout-title { color: var(--primary); }
+.callout-warn { background: var(--warn-bg); border-left-color: var(--warn); }
+.callout-warn .callout-title { color: var(--warn); }
+.callout-good { background: var(--good-bg); border-left-color: var(--good); }
+.callout-good .callout-title { color: var(--good); }
+.callout-bad { background: var(--bad-bg); border-left-color: var(--bad); }
+.callout-bad .callout-title { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+thead { background: var(--primary); color: white; }
+th, td {
+  text-align: left;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+th { font-weight: 600; font-size: 13px; letter-spacing: 0.02em; }
+tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: var(--bg-soft); }
+
+details.qa, details {
+  background: white;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 0;
+}
+details summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--primary);
+  list-style: none;
+  user-select: none;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::before {
+  content: "▸ ";
+  margin-right: 4px;
+  display: inline-block;
+  transition: transform 0.15s;
+}
+details[open] summary::before { transform: rotate(90deg); }
+details[open] summary { border-bottom: 1px solid var(--border-soft); }
+details > :not(summary) { padding: 10px 14px; }
+details p:first-of-type { margin-top: 8px; }
+
+mjx-container[display="true"] { margin: 12px 0 !important; }
+
+footer.aris-footer {
+  margin-top: 60px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+footer.aris-footer a { color: var(--ink-muted); border-bottom: 1px dotted var(--border); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 20px; padding: 20px 16px; }
+  nav.toc {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+  header.hero h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+}
+@media print {
+  nav.toc { display: none; }
+  .layout { grid-template-columns: 1fr; padding: 0; }
+  body { background: white; }
+  header.hero { border-bottom-color: var(--ink); }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc">
+  <h3>Contents</h3>
+  <ol>
+<li><a href="#今日学习目标">🎯 今日学习目标</a>
+</li>
+<li><a href="#股票定价凭什么说这个股票值多少钱">🔰 股票定价——&quot;凭什么说这个股票值多少钱？&quot;</a>
+<ul>
+<li><a href="#11-内在价值-vs-市场价格两个完全不同的概念">1.1 内在价值 vs 市场价格——两个完全不同的概念</a></li>
+<li><a href="#12-ddm股息贴现模型给股票定价的地基公式">1.2 DDM（股息贴现模型）——给股票定价的&quot;地基公式&quot;</a></li>
+<li><a href="#ddm-核心代码">💻 DDM 核心代码</a></li>
+</ul>
+</li>
+<li><a href="#马科维茨投资组合理论分散投资的数学解释">🔰 马科维茨投资组合理论——&quot;分散投资&quot;的数学解释</a>
+<ul>
+<li><a href="#21-为什么说别把所有鸡蛋放一个篮子里">2.1 为什么说&quot;别把所有鸡蛋放一个篮子里&quot;？</a></li>
+<li><a href="#22-核心直觉相关性是关键">2.2 核心直觉——相关性是关键</a></li>
+<li><a href="#23-有效前沿最优的分散化长什么样">2.3 有效前沿——&quot;最优的分散化长什么样？&quot;</a></li>
+<li><a href="#组合理论核心代码">💻 组合理论核心代码</a></li>
+</ul>
+</li>
+<li><a href="#capm股票的收益到底由什么决定">🔰 CAPM——&quot;股票的收益到底由什么决定？&quot;</a>
+<ul>
+<li><a href="#31-核心问题">3.1 核心问题</a></li>
+<li><a href="#32-股票的的放大倍数">3.2 β——&quot;股票的的放大倍数&quot;</a></li>
+<li><a href="#33-capm-核心公式股票的预期收益--无风险利率----市场溢价">3.3 CAPM 核心公式——&quot;股票的预期收益 = 无风险利率 + β × 市场溢价&quot;</a></li>
+<li><a href="#34-capm-最重要的实战意义阿尔法">3.4 CAPM 最重要的实战意义——α（阿尔法）</a></li>
+<li><a href="#35-capm-的局限为什么后来有了-fama-french-三因子等">3.5 CAPM 的局限（为什么后来有了 Fama-French 三因子等）</a></li>
+<li><a href="#capm-核心代码">💻 CAPM 核心代码</a></li>
+</ul>
+</li>
+<li><a href="#绩效评价指标基金经理到底行不行">🔰 绩效评价指标——&quot;基金经理到底行不行？&quot;</a>
+<ul>
+<li><a href="#41-夏普比率性价比指标">4.1 夏普比率——&quot;性价比&quot;指标</a></li>
+<li><a href="#42-三个比率的区别">4.2 三个比率的区别</a></li>
+<li><a href="#绩效指标代码">💻 绩效指标代码</a></li>
+</ul>
+</li>
+<li><a href="#今日公式速查">📐 今日公式速查</a>
+</li>
+<li><a href="#今日实践练习">🔄 今日实践练习</a>
+</li>
+<li><a href="#学习笔记">📝 学习笔记</a>
+</li>
+</ol>
+</nav>
+
+<main>
+<header class="hero">
+  
+  <h1>📗 Day 2: 股票定价 + CAPM——&quot;为什么茅台PE比交通银行高10倍？&quot;</h1>
+  
+  
+  <div class="meta">
+    <span><strong>Source:</strong> <code>python金融风险/day2-股票定价与CAPM.md</code></span>
+    <span><strong>SHA256:</strong> <code>d2b4c79b7594</code></span>
+    <span><strong>Rendered:</strong> 2026-05-30 09:01 UTC</span>
+    
+  </div>
+</header>
+
+<h1 id="day-2-股票定价--capm为什么茅台pe比交通银行高10倍">📗 Day 2: 股票定价 + CAPM——"为什么茅台PE比交通银行高10倍？"</h1>
+<blockquote><p><strong>目标章节</strong>：应用卷 Ch03（股票定价）+ Ch04（投资策略与绩效） <strong>学习重点</strong>：股票到底值多少钱？为什么有的股票"天生"涨跌幅度更大？ <strong>预计时间</strong>：65 分钟</p></blockquote>
+<hr />
+<h2 id="今日学习目标">🎯 今日学习目标</h2>
+<ul><li>[ ] 理解"股票的内在价值"——不是K线图决定的，是现金流决定的</li><li>[ ] 理解为什么分散投资能降低风险（数学上为什么成立）</li><li>[ ] 理解 CAPM——股票的收益由什么决定</li><li>[ ] 理解 β——"进攻型"和"防御型"股票的区别</li><li>[ ] 学会用夏普比率判断基金经理到底有没有水平</li></ul>
+<hr />
+<h2 id="股票定价凭什么说这个股票值多少钱">🔰 股票定价——"凭什么说这个股票值多少钱？"</h2>
+<h3 id="11-内在价值-vs-市场价格两个完全不同的概念">1.1 内在价值 vs 市场价格——两个完全不同的概念</h3>
+<p><strong>场景</strong>：你朋友开了一家奶茶店，说"我想卖掉30%的股份，你出多少钱？"</p>
+<p>你怎么算？</p>
+<ul><li>你估计这店每年能赚 10 万</li><li>你希望这笔投资每年有 10% 的回报</li><li>那 30% 的股份每年分给你 3 万 → 你愿意出 <strong>30万</strong>（因为 3万 ÷ 10% = 30万）</li></ul>
+<p>这就是<strong>股票定价的本质</strong>：未来现金流的贴现值。</p>
+<p><strong>所以"股价"是什么？</strong></p>
+<table><thead><tr><th>概念</th><th>含义</th><th>谁决定？</th></tr></thead><tbody><tr><td><strong>市场价格</strong></td><td>交易所屏幕上跳动的数字</td><td>买卖双方的供需博弈</td></tr><tr><td><strong>内在价值</strong></td><td>ALL未来分红的现值之和</td><td>公司的赚钱能力</td></tr></tbody></table>
+<p><strong>巴菲特说"价格是你支付的，价值是你得到的"</strong>——市场价格可能偏离内在价值，但长期会回归。</p>
+<h3 id="12-ddm股息贴现模型给股票定价的地基公式">1.2 DDM（股息贴现模型）——给股票定价的"地基公式"</h3>
+<p><strong>场景</strong>：你准备买工商银行的股票：</p>
+<ul><li>今年预计分红每股 0.5 元</li><li>未来几年分红每年增长 3%</li><li>你要求 8% 的年化回报率</li></ul>
+<p>问：<strong>这股值多少钱？</strong></p>
+<p><strong>直觉</strong>：永远有多远？如果公司每年都分红、每年都增长 3%，那这个现金流的现值总和是一个<strong>无穷级数的和</strong>——神奇的是，它收敛！</p>
+<p><strong>公式</strong>： $$ V_0 = \frac{D_1}{r - g} $$</p>
+<ul><li>$D_1$：第一年预期分红</li><li>$r$：你要求的回报率</li><li>$g$：股息永续增长率</li></ul>
+<p><strong>算工行</strong>：0.5 / (8% - 3%) = <strong>¥10</strong></p>
+<p>如果工行当前股价是 8 块 → 低于内在价值 → <strong>被低估了</strong>。 如果股价是 12 块 → 高于内在价值 → <strong>被高估了</strong>。</p>
+<table><thead><tr><th>股票类型</th><th>DDM 适用性</th><th>原因</th></tr></thead><tbody><tr><td>银行股（工行/招行）</td><td>✅ 适用</td><td>稳定分红，可预测增长</td></tr><tr><td>茅台/五粮液</td><td>✅ 大致适用</td><td>高分红，增长可估</td></tr><tr><td>成长股（特斯拉/拼多多）</td><td>❌ 不适用</td><td>不分红或分红极少</td></tr></tbody></table>
+<p><strong>核心局限</strong>：DDM 对 <code>g</code>（增长率）非常敏感。</p>
+<pre><code>r=8%, g=3% → V = 0.5 / 0.05 = ¥10
+r=8%, g=4% → V = 0.5 / 0.04 = ¥12.5（多估25%！）
+r=8%, g=5% → V = 0.5 / 0.03 = ¥16.7（多估67%！）</code></pre>
+<p><strong>所以 DDM 不是精确定价工具，是一个"估值框架"——告诉你如果这些假设成立，合理的价格大概在哪。</strong></p>
+<h3 id="ddm-核心代码">💻 DDM 核心代码</h3>
+<pre><code class="language-python"># ========== 戈登增长模型 ==========
+def gordon_model(D1, r, g):
+    &quot;&quot;&quot;
+    场景：你买了工商银行股票，每年分红的钱加总到现在值多少？
+    → D1=0.5(第一年分红)，r=8%(你的期望收益)，g=3%(分红年增长)
+    &quot;&quot;&quot;
+    return D1 / (r - g)
+
+# ========== 试试：调参看变化 ==========
+print(&quot;=== 工行估值 ===&quot;)
+D1 = 0.5
+for r in [0.06, 0.08, 0.10]:
+    for g in [0.0, 0.02, 0.04]:
+        V = gordon_model(D1, r, g)
+        print(f&quot;  要求回报{r*100:.0f}%, 增长{g*100:.0f}% → 价值¥{V:.1f}&quot;)</code></pre>
+<hr />
+<h2 id="马科维茨投资组合理论分散投资的数学解释">🔰 马科维茨投资组合理论——"分散投资"的数学解释</h2>
+<h3 id="21-为什么说别把所有鸡蛋放一个篮子里">2.1 为什么说"别把所有鸡蛋放一个篮子里"？</h3>
+<p><strong>场景</strong>：你有 100 万想投资。两个选择：</p>
+<ul><li><strong>选项 A</strong>：全买茅台</li><li><strong>选项 B</strong>：50万买茅台 + 50万买长江电力</li></ul>
+<p>你觉得哪个风险更低？直觉说是 B。但<strong>为什么</strong>？</p>
+<p>因为茅台的股价波动大（涨跌凶猛），长江电力几乎不动——当茅台跌的时候，长江电力可能不跌甚至涨。 <strong>两者的涨跌不完全同步</strong>，放在一起就"互相抵消"了一部分波动。</p>
+<h3 id="22-核心直觉相关性是关键">2.2 核心直觉——相关性是关键</h3>
+<table><thead><tr><th>两只股票的关系</th><th>组合后的风险变化</th></tr></thead><tbody><tr><td><strong>完全正相关</strong>(ρ=1)</td><td>不降低风险（像复制了一份茅台）</td></tr><tr><td><strong>完全不相关</strong>(ρ=0)</td><td>风险降低（一个跌不影响另一个）</td></tr><tr><td><strong>完全负相关</strong>(ρ=-1)</td><td>风险降到接近0（一个涨一个跌抵消）</td></tr></tbody></table>
+<p><strong>现实</strong>：茅台和长江电力的相关系数大约 0.3-0.4——部分正相关，所以组合能降低风险但无法完全消除。</p>
+<p><strong>数学表达</strong>： $$ \sigma_p^2 = w_1^2\sigma_1^2 + w_2^2\sigma_2^2 + 2w_1w_2\rho\sigma_1\sigma_2 $$</p>
+<p><strong>翻译成人话</strong>：</p>
+<ul><li>组合风险 ≈ 两个资产各自的风险 + 它们"互相影响"的部分</li><li>如果 ρ &lt; 1，<strong>最后一项小于最大值</strong>，组合风险低于加权平均</li></ul>
+<h3 id="23-有效前沿最优的分散化长什么样">2.3 有效前沿——"最优的分散化长什么样？"</h3>
+<p><strong>场景</strong>：你在茅台、宁德时代、长江电力三个股票中各分配不同权重，可以配出<strong>无数种组合</strong>。哪一个是"最优"的？</p>
+<p>这个问题的答案就是<strong>有效前沿</strong>。</p>
+<pre><code>     ↑收益
+     |
+  B  •      ← 有效前沿（上边界）
+     |   •••
+     | ••••••      （内部点都可被优化）
+     |••••
+  A  •
+     |________________→ 风险(标准差)</code></pre>
+<ul><li><strong>A 点</strong>：最小风险组合（全是长江电力）</li><li><strong>B 点</strong>：最高收益组合（全是宁德时代）</li><li><strong>上边界上的点</strong>：给定风险下的最高收益——这就是<strong>有效前沿</strong></li><li><strong>内部点</strong>：存在另一个组合，同等风险下收益更高——"非有效"</li></ul>
+<p><strong>实际意义</strong>：基金经理的作用就是在有效前沿上找到一个点，满足你对收益和风险的要求。</p>
+<h3 id="组合理论核心代码">💻 组合理论核心代码</h3>
+<pre><code class="language-python">import numpy as np
+import matplotlib.pyplot as plt
+
+# ========== 有效前沿（暴力随机搜索） ==========
+def efficient_frontier(mean_returns, cov_matrix, num_portfolios=20000):
+    &quot;&quot;&quot;
+    场景：你在选3只股票的比例分配，想找到&quot;最好的风险-收益组合&quot;
+    
+    算法：随机生成大量权重组合，计算每个的风险和收益
+    → 上边界就是有效前沿
+    &quot;&quot;&quot;
+    num_assets = len(mean_returns)
+    results = np.zeros((3, num_portfolios))
+    
+    for i in range(num_portfolios):
+        weights = np.random.random(num_assets)
+        weights /= np.sum(weights)  # 保证权重和为1
+        
+        port_return = np.dot(weights, mean_returns)
+        port_std = np.sqrt(np.dot(weights.T, np.dot(cov_matrix, weights)))
+        
+        results[0, i] = port_std      # 风险
+        results[1, i] = port_return   # 收益
+        results[2, i] = port_return / port_std  # 夏普比率
+    
+    return results
+
+# ========== 试试：模拟3只股票的有效前沿 ==========
+print(&quot;=== 有效前沿模拟 ===&quot;)
+# 假设3只股票的日收益率和协方差
+mean_rets = np.array([0.0008, 0.0012, 0.0004])  # 茅台/宁德/长电
+cov = np.array([
+    [0.0004, 0.0002, 0.0001],
+    [0.0002, 0.0008, 0.00005],
+    [0.0001, 0.00005, 0.0001]
+])
+
+ef = efficient_frontier(mean_rets, cov)
+best_idx = np.argmax(ef[2])  # 夏普比率最高的组合
+print(f&quot;最佳组合: 风险={ef[0,best_idx]:.4f}, 日收益={ef[1,best_idx]:.4f}&quot;)
+print(f&quot;对应的夏普比率={ef[2,best_idx]:.4f}&quot;)</code></pre>
+<hr />
+<h2 id="capm股票的收益到底由什么决定">🔰 CAPM——"股票的收益到底由什么决定？"</h2>
+<h3 id="31-核心问题">3.1 核心问题</h3>
+<p>你发现过去 3 年：</p>
+<ul><li>茅台涨了 60%</li><li>招商银行涨了 15%</li><li>大盘涨了 20%</li></ul>
+<p><strong>为什么茅台涨得比大盘多？为什么招行涨得少？</strong></p>
+<p>CAPM 给的答案是——<strong>因为茅台的"β"更大</strong>。</p>
+<h3 id="32-股票的的放大倍数">3.2 β——"股票的的放大倍数"</h3>
+<p><strong>场景</strong>：你发现自从买了某股票后，大盘涨 1% 它涨 2%，大盘跌 1% 它跌 2%——这个"2倍"就是 β。</p>
+<p><strong>β 的含义</strong>：</p>
+<table><thead><tr><th>β</th><th>类型</th><th>例子</th><th>含义</th></tr></thead><tbody><tr><td><strong>β=0</strong></td><td>无风险资产</td><td>国债</td><td>跟股市没关系</td></tr><tr><td><strong>β=1</strong></td><td>市场平均</td><td>沪深300ETF</td><td>跟大盘同涨同跌</td></tr><tr><td><strong>β=1.5</strong></td><td>进攻型</td><td>宁德时代</td><td>大盘涨1%→它涨1.5%；跌则更多</td></tr><tr><td><strong>β=0.5</strong></td><td>防御型</td><td>长江电力</td><td>大盘涨1%→它涨0.5%；跌也更少</td></tr><tr><td><strong>β&lt;0</strong></td><td>反向资产</td><td>黄金有时</td><td>大盘涨它跌（极少数）</td></tr></tbody></table>
+<p><strong>公式</strong>： $$ \beta_i = \frac{\text{Cov}(R_i, R_m)}{\text{Var}(R_m)} $$</p>
+<p><strong>直觉</strong>：β = "这只股票的波动中有多少可以归因于大盘的波动"。如果股票和大盘完全一样，β=1。</p>
+<h3 id="33-capm-核心公式股票的预期收益--无风险利率----市场溢价">3.3 CAPM 核心公式——"股票的预期收益 = 无风险利率 + β × 市场溢价"</h3>
+<p>$$ E(R_i) = R_f + \beta_i \times (E(R_m) - R_f) $$</p>
+<p><strong>翻译</strong>：</p>
+<ul><li>你买股票的最低门槛 = 买国债的收益率（$R_f$）</li><li>多出来的收益 = 你承担了多少系统性风险（β） × 市场愿意为这个风险付多少钱（市场溢价）</li></ul>
+<p><strong>算一个实际例子</strong>：</p>
+<pre><code>无风险利率(Rf) = 2.5%（10年期国债收益率）
+市场预期收益(E(Rm)) = 9%（大盘长期年化~9%-10%）
+市场溢价 = 9% - 2.5% = 6.5%
+
+茅台 β=1.3 → 预期收益 = 2.5% + 1.3 × 6.5% = 10.95%
+长电 β=0.5 → 预期收益 = 2.5% + 0.5 × 6.5% = 5.75%</code></pre>
+<p><strong>结论</strong>：高 β 股票"天生"要有更高回报——因为你在承担更多系统性风险。</p>
+<h3 id="34-capm-最重要的实战意义阿尔法">3.4 CAPM 最重要的实战意义——α（阿尔法）</h3>
+<p><strong>场景</strong>：你买的基金去年赚了 20%，看起来不错。但大盘涨了 15%，按 CAPM 这基金的 β=1.2，它的理论收益应该是：</p>
+<pre><code>Rf + 1.2 × (15% - Rf) ≈ 17.5%</code></pre>
+<p>基金实际赚了 20%，<strong>超额收益</strong> 2.5% = <strong>α</strong></p>
+<p><strong>α 是什么？</strong></p>
+<ul><li>α &gt; 0：基金经理创造了超额收益（真的有水平）</li><li>α = 0：收益全被β解释（只是搭了市场的顺风车）</li><li>α &lt; 0：经理表现比市场差（在浪费管理费）</li></ul>
+<p><strong>这就是基金评价的核心理念</strong>：不能只看收益率，要看 α——去掉β影响后的真实能力。</p>
+<h3 id="35-capm-的局限为什么后来有了-fama-french-三因子等">3.5 CAPM 的局限（为什么后来有了 Fama-French 三因子等）</h3>
+<p>CAPM 只有"市场"一个风险因子，但现实中发现：</p>
+<ul><li>小盘股长期收益比大盘股高（<strong>规模因子</strong>）</li><li>低市净率股长期表现更好（<strong>价值因子</strong>）</li></ul>
+<p>所以 Fama-French 把 CAPM 扩展成了三因子模型： $$ E(R_i) = R_f + \beta_1 \times (R_m - R_f) + \beta_2 \times \text{SMB} + \beta_3 \times \text{HML} $$</p>
+<p>但 CAPM 仍然是<strong>所有因子模型的起点</strong>——它提出了"风险越高、预期收益越高"这个根本逻辑。</p>
+<h3 id="capm-核心代码">💻 CAPM 核心代码</h3>
+<pre><code class="language-python">import numpy as np
+
+# ========== β 系数计算 ==========
+def calculate_beta(stock_returns, market_returns):
+    &quot;&quot;&quot;
+    场景：你买了茅台，想知道它和大盘的&quot;绑定关系&quot;
+    → 返回 β，告诉你茅台涨跌比大盘凶猛多少
+    &quot;&quot;&quot;
+    cov_matrix = np.cov(stock_returns, market_returns)
+    covariance = cov_matrix[0, 1]
+    variance = np.var(market_returns)
+    return covariance / variance
+
+# ========== CAPM 预期收益 ==========
+def capm_expected_return(rf, beta, rm):
+    &quot;&quot;&quot;CAPM：给定β，股票的&quot;公允&quot;收益应该是多少&quot;&quot;&quot;
+    return rf + beta * (rm - rf)
+
+# ========== α 计算 ==========
+def alpha(actual_return, rf, beta, market_return):
+    &quot;&quot;&quot;
+    α = 实际收益 - CAPM理论收益
+    α &gt; 0 → 基金经理有真本事
+    α &lt; 0 → 白交管理费了
+    &quot;&quot;&quot;
+    expected = capm_expected_return(rf, beta, market_return)
+    return actual_return - expected
+
+# ========== Fama-French 三因子 ==========
+def fama_french_regression(stock_returns, market_returns, smb, hml):
+    &quot;&quot;&quot;
+    场景：你想知道一只股票的收益来自哪里
+    → 是跟着大盘走的(β_market)？还是小盘股效应(β_smb)？还是价值股效应(β_hml)？
+    &quot;&quot;&quot;
+    import statsmodels.api as sm
+    X = sm.add_constant(np.column_stack([market_returns, smb, hml]))
+    model = sm.OLS(stock_returns, X).fit()
+    return model.params  # [α, β_market, β_smb, β_hml]
+
+# ========== 综合示例 ==========
+print(&quot;=== 计算茅台的 β ===&quot;)
+# 模拟茅台收益和大盘收益
+np.random.seed(42)
+mkt = np.random.normal(0.0005, 0.01, 252)
+stock = 0.0002 + 1.3 * mkt + np.random.normal(0, 0.005, 252)
+
+beta = calculate_beta(stock, mkt)
+print(f&quot;β = {beta:.2f}&quot;)
+
+rf = 0.025
+rm = 0.10
+er = capm_expected_return(rf, beta, rm)
+print(f&quot;CAPM理论年化收益 = {er:.2%}&quot;)
+
+# 假设该股实际年化收益12%
+a = alpha(0.12, rf, beta, rm)
+print(f&quot;α = {a:.2%} ({&#x27;有超额收益&#x27; if a &gt; 0 else &#x27;不如买大盘ETF&#x27;})&quot;)</code></pre>
+<hr />
+<h2 id="绩效评价指标基金经理到底行不行">🔰 绩效评价指标——"基金经理到底行不行？"</h2>
+<h3 id="41-夏普比率性价比指标">4.1 夏普比率——"性价比"指标</h3>
+<p><strong>场景</strong>：基金 A 赚了 20%，基金 B 赚了 15%。哪个更值得买？不一定——要看<strong>波动多大</strong>。</p>
+<ul><li>基金 A：收益 20%，但最大回撤 30%（心跳加速）</li><li>基金 B：收益 15%，但最大回撤 8%（稳如泰山）</li></ul>
+<p>夏普比率就是<strong>"每承担 1 单位风险，多赚了多少"</strong>： $$ SR = \frac{R_p - R_f}{\sigma_p} $$</p>
+<table><thead><tr><th>夏普比率</th><th>评价</th></tr></thead><tbody><tr><td>&lt; 0.5</td><td>一般（不如买国债）</td></tr><tr><td>0.5 - 1.0</td><td>还行</td></tr><tr><td>1.0 - 2.0</td><td>优秀</td></tr><tr><td>&gt; 2.0</td><td>顶尖（可能是运气）</td></tr></tbody></table>
+<h3 id="42-三个比率的区别">4.2 三个比率的区别</h3>
+<table><thead><tr><th>指标</th><th>分母（风险类型）</th><th>问的问题</th></tr></thead><tbody><tr><td><strong>夏普比率</strong></td><td>总风险（$\sigma_p$）</td><td>每冒一份总风险，多赚多少？</td></tr><tr><td><strong>信息比率</strong></td><td>跟踪误差（$\sigma_{(R_p-R_b)}$）</td><td>每偏离基准一点，多赚多少？</td></tr><tr><td><strong>特雷诺比率</strong></td><td>系统性风险（$\beta_p$）</td><td>每冒一份市场风险，多赚多少？</td></tr></tbody></table>
+<p><strong>什么时候用哪个？</strong></p>
+<ul><li>如果这是你的<strong>全部身家</strong> → 看夏普（你在意总风险）</li><li>如果这是<strong>指数增强基金</strong> → 看信息比率（你在意偏离基准的风险）</li><li>如果你是<strong>大机构</strong>（已经充分分散化） → 看特雷诺（只有系统性风险重要）</li></ul>
+<h3 id="绩效指标代码">💻 绩效指标代码</h3>
+<pre><code class="language-python"># ========== 夏普比率 ==========
+def sharpe_ratio(returns, rf=0.0):
+    &quot;&quot;&quot;每承担1%风险，多赚了多少&quot;&quot;&quot;
+    excess = returns.mean() - rf / 252  # 日化无风险利率
+    return excess / returns.std() * np.sqrt(252)  # 年化
+
+# ========== 信息比率 ==========
+def information_ratio(returns, benchmark_returns):
+    &quot;&quot;&quot;跟踪误差越小越好，超额收益越大越好&quot;&quot;&quot;
+    tracking_error = returns - benchmark_returns
+    return tracking_error.mean() / tracking_error.std() * np.sqrt(252)
+
+# ========== 特雷诺比率 ==========
+def treynor_ratio(returns, rf, beta):
+    &quot;&quot;&quot;每承担1单位市场风险，多赚了多少&quot;&quot;&quot;
+    excess = returns.mean() - rf / 252
+    return excess / beta * 252  # 年化
+
+# ========== 试试：对比两个基金 ==========
+print(&quot;=== 对比基金A vs 基金B ===&quot;)
+np.random.seed(42)
+fund_a = np.random.normal(0.0008, 0.025, 252)  # 激进
+fund_b = np.random.normal(0.0006, 0.012, 252)  # 稳健
+
+print(f&quot;基金A: 年化收益={fund_a.mean()*252:.1%}, 夏普={sharpe_ratio(fund_a):.2f}&quot;)
+print(f&quot;基金B: 年化收益={fund_b.mean()*252:.1%}, 夏普={sharpe_ratio(fund_b):.2f}&quot;)
+# 你会发现：基金B收益低一点，但夏普可能更高——因为稳！</code></pre>
+<hr />
+<h2 id="今日公式速查">📐 今日公式速查</h2>
+<table><thead><tr><th>概念</th><th>公式</th><th>一句话记住</th></tr></thead><tbody><tr><td>DDM（戈登模型）</td><td>$V_0 = D_1 / (r - g)$</td><td>股票价值 = 未来所有分红的贴现值</td></tr><tr><td>组合风险</td><td>$\sigma_p^2 = \mathbf{w}^T \boldsymbol{\Sigma} \mathbf{w}$</td><td>组合风险不是简单叠加，要看相关性</td></tr><tr><td>β 系数</td><td>$\beta_i = \text{Cov}(R_i, R_m) / \text{Var}(R_m)$</td><td>股票对大盘的"放大倍数"</td></tr><tr><td>CAPM</td><td>$E(R_i) = R_f + \beta_i(E(R_m) - R_f)$</td><td>你的回报 = 保底 + β × 市场赏你的钱</td></tr><tr><td>α（阿尔法）</td><td>$\alpha = R_p - [R_f + \beta_p(R_m - R_f)]$</td><td>去掉运气（β）之后的真实能力</td></tr><tr><td>夏普比率</td><td>$SR = (R_p - R_f) / \sigma_p$</td><td>每承担1单位风险，多赚了多少</td></tr><tr><td>信息比率</td><td>$IR = (R_p - R_b) / \sigma_{(R_p - R_b)}$</td><td>每偏离基准一点，多赚了多少</td></tr></tbody></table>
+<hr />
+<h2 id="今日实践练习">🔄 今日实践练习</h2>
+<ol><li><strong>DDM 估算茅台</strong>：茅台今年分红预计每股¥20，假设增长 g=5%，你要求回报 r=10%，DDM估值是多少？如果 g 改成 8% 呢？说明了什么？</li><li><strong>β 实验</strong>：用上面代码，生成一只 β=0.5 和一只 β=1.5 的模拟股票。当大盘跌 10% 时，它们各跌多少？如果你持有 β=1.5 的股票，该怎么对冲？</li><li><strong>有效前沿探索</strong>：用代码里的 3 只股票协方差矩阵，尝试不同的权重分配。全仓茅台 vs 茅台+长电 50/50——风险降低了多少？</li><li><strong>AI 练习</strong>：让 AI 用 yfinance 拉取茅台(600519.SS)和沪深300(000300.SS)的真实数据，计算实际的 β 和 α，画一个"收益-风险散点图"。</li></ol>
+<hr />
+<h2 id="学习笔记">📝 学习笔记</h2>
+<pre><code>15min 三句话——为什么要懂这些？
+ → 股票的内在价值 = 未来现金流的贴现值——市场价是另一回事
+ → CAPM 告诉你&quot;股票的收益为什么有高有低&quot;——不是因为公司好，是因为 β 大
+ → 夏普比率是基金评价的统一标尺——收益高不代表好，要看风险调整后收益
+
+30min 看懂代码：
+ → gordon_model() 就一行，但它的核心逻辑贯穿整个金融——现金流折现
+ → calculate_beta() 是回归思想，β = &quot;股票跟随大盘的程度&quot;
+ → efficient_frontier() 用随机暴力法解决优化问题——简单但有效
+
+15min 让 AI 改：
+ → &quot;改成用 Fama-French 三因子模型拆解茅台的收益来源&quot;
+ → &quot;画一个 CAPM 证券市场线(SML)图，把不同 β 的股票标上去&quot;
+ → &quot;用真实数据（沪深300成分股）画出有效前沿，标出茅台和长电的位置&quot;
+
+10min 整理笔记：
+ → DDM 是估值框架不是定价公式——假设稍微变一下，结果差很多
+ → CAPM 说&quot;高风险→高回报&quot;是市场对系统性风险的补偿
+ → α 才是基金经理的试金石——去掉 β 看剩多少</code></pre>
+<hr />
+<p><strong>✅ Day 2 完成！明天学期货套保 + 利率互换——"怎么用金融工具锁死风险？"</strong></p>
+
+<footer class="aris-footer">
+  Generated by <a href="https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep/blob/main/skills/render-html/SKILL.md">ARIS <code>/render-html</code></a> ·
+  source path <code>python金融风险/day2-股票定价与CAPM.md</code> ·
+  SHA256 <code>d2b4c79b7594</code> ·
+  generated at 2026-05-30 09:01 UTC.
+  This is a generated view — edit the source Markdown, then re-render.
+</footer>
+</main>
+
+</div>
+</body>
+</html>
